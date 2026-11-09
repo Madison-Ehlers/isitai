@@ -21,6 +21,16 @@ const DEMO_ITEMS: Item[] = [
     text: "My grandmother never measured anything. She said a recipe was a rumor, not a rule.",
     isAI: false,
   },
+  {
+    id: 4,
+    text: "Embracing change is not merely an option but a vital strategy for unlocking your full potential in today's dynamic world.",
+    isAI: true,
+  },
+  {
+    id: 5,
+    text: "Whoever designed the self-checkout at our grocery store has never once tried to buy a single lime.",
+    isAI: false,
+  },
 ];
 
 export default function Home() {
