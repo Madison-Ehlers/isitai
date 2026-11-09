@@ -48,12 +48,13 @@ const ITEMS: Item[] = [
   },
 ];
 
-const AI_COUNT = ITEMS.filter((i) => i.isAI).length;
+// Author choices for the extra-credit pick (includes a distractor).
+const AUTHORS = ["Oscar Wilde", "Henry David Thoreau", "Ralph Waldo Emerson", "Mark Twain"];
 
 type Phase =
   | { kind: "guess" }
-  | { kind: "pickModel" }
-  | { kind: "reveal"; saidAI: boolean; modelGuess: Model | null };
+  | { kind: "extra"; saidAI: boolean }
+  | { kind: "reveal"; saidAI: boolean; extraGuess: string | null };
 
 const btn =
   "rounded-xl border border-zinc-300 dark:border-zinc-700 py-3 font-medium text-zinc-900 dark:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800";
@@ -69,10 +70,13 @@ export default function Home() {
   const done = index >= ITEMS.length;
   const item = ITEMS[index];
 
-  function reveal(saidAI: boolean, modelGuess: Model | null) {
-    if (saidAI === item.isAI) setScore((s) => s + 1);
-    if (item.isAI && modelGuess === item.model) setBonus((b) => b + 1);
-    setPhase({ kind: "reveal", saidAI, modelGuess });
+  const answer = item ? (item.isAI ? item.model : item.author) : null;
+
+  function reveal(saidAI: boolean, extraGuess: string | null) {
+    const correct = saidAI === item.isAI;
+    if (correct) setScore((s) => s + 1);
+    if (correct && extraGuess === answer) setBonus((b) => b + 1);
+    setPhase({ kind: "reveal", saidAI, extraGuess });
   }
 
   function next() {
@@ -94,7 +98,7 @@ export default function Home() {
           Is it AI?
         </h1>
         <p className="mt-2 text-center text-zinc-600 dark:text-zinc-400">
-          Real quote or AI? Guess right for a point. Spot the model for extra credit.
+          Real quote or AI? Guess right for a point. Name the author or the model for extra credit.
         </p>
 
         <div className="mt-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm">
@@ -104,7 +108,7 @@ export default function Home() {
                 You got {score} of {ITEMS.length}
               </p>
               <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-                Extra credit: {bonus} of {AI_COUNT} models identified
+                Extra credit: {bonus} of {ITEMS.length} authors and models named
               </p>
               <button onClick={restart} className={`mt-6 ${primaryBtn}`}>
                 Play again
@@ -121,32 +125,36 @@ export default function Home() {
 
               {phase.kind === "guess" && (
                 <div className="mt-6 grid grid-cols-2 gap-3">
-                  <button onClick={() => reveal(false, null)} className={btn}>
+                  <button onClick={() => setPhase({ kind: "extra", saidAI: false })} className={btn}>
                     Human
                   </button>
-                  <button onClick={() => setPhase({ kind: "pickModel" })} className={btn}>
+                  <button onClick={() => setPhase({ kind: "extra", saidAI: true })} className={btn}>
                     AI
                   </button>
                 </div>
               )}
 
-              {phase.kind === "pickModel" && (
+              {phase.kind === "extra" && (
                 <div className="mt-6">
                   <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Extra credit: which model wrote it?
+                    Extra credit: {phase.saidAI ? "which model wrote it?" : "who said it?"}
                   </p>
                   <div className="mt-3 grid grid-cols-2 gap-3">
-                    {MODELS.map((m) => (
-                      <button key={m} onClick={() => reveal(true, m)} className={btn}>
-                        {m.replace("Claude ", "")}
+                    {(phase.saidAI ? MODELS : AUTHORS).map((choice) => (
+                      <button
+                        key={choice}
+                        onClick={() => reveal(phase.saidAI, choice)}
+                        className={btn}
+                      >
+                        {choice.replace("Claude ", "")}
                       </button>
                     ))}
                   </div>
                   <button
-                    onClick={() => reveal(true, null)}
+                    onClick={() => reveal(phase.saidAI, null)}
                     className="mt-3 w-full text-sm text-zinc-500 underline"
                   >
-                    Skip, just say AI
+                    Skip, just say {phase.saidAI ? "AI" : "human"}
                   </button>
                 </div>
               )}
@@ -165,18 +173,18 @@ export default function Home() {
                       ? `It was written by ${item.model}.`
                       : `${item.author}, ${item.source}.`}
                   </p>
-                  {item.isAI && phase.modelGuess && (
+                  {phase.saidAI === item.isAI && phase.extraGuess && (
                     <p
                       className={
-                        phase.modelGuess === item.model
+                        phase.extraGuess === answer
                           ? "mt-1 text-sm text-green-600"
                           : "mt-1 text-sm text-red-600"
                       }
                     >
                       Extra credit:{" "}
-                      {phase.modelGuess === item.model
-                        ? "you named the model!"
-                        : `you guessed ${phase.modelGuess}.`}
+                      {phase.extraGuess === answer
+                        ? `you named the ${item.isAI ? "model" : "author"}!`
+                        : `you guessed ${phase.extraGuess}.`}
                     </p>
                   )}
                   <div className="mt-4 flex justify-end">
