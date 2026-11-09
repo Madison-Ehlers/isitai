@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { MODELS, type Question } from "@/lib/quiz";
 
+type Answer = { question: Question; saidAI: boolean; extraGuess: string | null };
+
 type Phase =
   | { kind: "guess" }
   | { kind: "extra"; saidAI: boolean }
@@ -20,6 +22,7 @@ export default function Home() {
   const [score, setScore] = useState(0);
   const [bonus, setBonus] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: "guess" });
+  const [history, setHistory] = useState<Answer[]>([]);
 
   const load = useCallback(async () => {
     setQuestions(null);
@@ -49,6 +52,7 @@ export default function Home() {
     if (correct) setScore((s) => s + 1);
     if (correct && extraGuess === answer) setBonus((b) => b + 1);
     setPhase({ kind: "reveal", saidAI, extraGuess });
+    setHistory((h) => [...h, { question: item, saidAI, extraGuess }]);
   }
 
   function next() {
@@ -60,12 +64,13 @@ export default function Home() {
     setIndex(0);
     setScore(0);
     setBonus(0);
+    setHistory([]);
     setPhase({ kind: "guess" });
     load();
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 py-10">
+    <main className="flex-1 flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 py-6">
       <div className="w-full max-w-xl">
         <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 text-center">
           Is it AI?
@@ -92,6 +97,7 @@ export default function Home() {
               <p className="mt-1 text-zinc-600 dark:text-zinc-400">
                 Extra credit: {bonus} of {total} authors and models named
               </p>
+              <ResultsList history={history} />
               <button onClick={restart} className={`mt-6 ${primaryBtn}`}>
                 Play 10 new questions
               </button>
@@ -217,5 +223,48 @@ function DecoyAuthors({ onPick }: { onPick: (c: string) => void }) {
         </button>
       ))}
     </>
+  );
+}
+
+function ResultsList({ history }: { history: Answer[] }) {
+  return (
+    <ol className="mt-6 space-y-3 text-left">
+      {history.map(({ question: q, saidAI, extraGuess }, i) => {
+        const correct = saidAI === q.isAI;
+        const answer = q.isAI ? q.model : q.author;
+        const gotExtra = correct && extraGuess === answer;
+        return (
+          <li
+            key={q.id}
+            className={`rounded-xl border p-3 ${
+              correct
+                ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/40"
+                : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40"
+            }`}
+          >
+            <p className="text-sm text-zinc-800 dark:text-zinc-100">
+              <span className="mr-1 font-semibold" aria-label={correct ? "Correct" : "Wrong"}>
+                {i + 1}. {correct ? "✓" : "✗"}
+              </span>
+              “{q.text}”
+            </p>
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+              You said {saidAI ? "AI" : "Human"}.{" "}
+              {q.isAI ? `Written by ${q.model}.` : `${q.author}, ${q.work} (${q.year}).`}
+            </p>
+            {correct && extraGuess && (
+              <p
+                className={`mt-0.5 text-xs ${
+                  gotExtra ? "text-green-700 dark:text-green-400" : "text-zinc-500"
+                }`}
+              >
+                Extra credit: {gotExtra ? "✓ " : "✗ "}
+                {gotExtra ? extraGuess : `you guessed ${extraGuess}`}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
