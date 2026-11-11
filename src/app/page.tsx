@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MODELS, type Question } from "@/lib/quiz";
 
@@ -188,7 +189,13 @@ export default function Home() {
           ) : null}
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <p className="mt-6 text-center text-sm">
+          <Link href="/models" className="text-zinc-600 dark:text-zinc-400 underline">
+            Try AI-only mode: guess which model wrote it →
+          </Link>
+        </p>
+
+        <p className="mt-3 text-center text-xs text-zinc-500">
           Human lines are verbatim from public-domain books. AI lines were written by the named
           Claude models.
         </p>
