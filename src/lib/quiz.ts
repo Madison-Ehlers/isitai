@@ -10,17 +10,30 @@ export type RealQuote = {
   year: string;
 };
 
+/** The randomized prompt an AI line was written from. */
+export type PromptSpec = {
+  topic: string;
+  form: string;
+  tone: string;
+  length: string;
+  pov: string;
+};
+
 /** Line written by the named model (src/data/ai-quotes.json). */
 export type AIQuote = {
   id: string;
   text: string;
   model: Model;
   modelId: string;
+  prompt?: PromptSpec;
 };
 
-/** A question as sent to the client. */
+/**
+ * A question as sent to the client. Every question carries author choices,
+ * so the extra-credit list looks the same whether the line is real or AI.
+ */
 export type Question =
   | ({ isAI: false; authorChoices: string[] } & RealQuote)
-  | ({ isAI: true } & AIQuote);
+  | ({ isAI: true; authorChoices: string[] } & AIQuote);
 
 export const QUIZ_LENGTH = 10;

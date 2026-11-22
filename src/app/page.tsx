@@ -129,17 +129,11 @@ export default function Home() {
                     Extra credit: {phase.saidAI ? "which model wrote it?" : "who wrote it?"}
                   </p>
                   <div className="mt-3 grid grid-cols-2 gap-3">
-                    {(phase.saidAI
-                      ? MODELS
-                      : item.isAI
-                        ? [] // filled below
-                        : item.authorChoices
-                    ).map((choice) => (
+                    {(phase.saidAI ? MODELS : item.authorChoices).map((choice) => (
                       <button key={choice} onClick={() => reveal(phase.saidAI, choice)} className={btn}>
                         {choice.replace("Claude ", "")}
                       </button>
                     ))}
-                    {!phase.saidAI && item.isAI && <DecoyAuthors onPick={(c) => reveal(false, c)} />}
                   </div>
                   <button
                     onClick={() => reveal(phase.saidAI, null)}
@@ -201,35 +195,6 @@ export default function Home() {
         </p>
       </div>
     </main>
-  );
-}
-
-/**
- * When the player says "Human" on an AI line, show plausible author choices
- * anyway so the choice list doesn't give the answer away.
- */
-const DECOY_POOL = [
-  "Jane Austen",
-  "Herman Melville",
-  "G. K. Chesterton",
-  "Maria Edgeworth",
-  "Sara Cone Bryant",
-  "Lewis Carroll",
-  "Thornton W. Burgess",
-];
-
-function DecoyAuthors({ onPick }: { onPick: (c: string) => void }) {
-  const [choices] = useState(() =>
-    [...DECOY_POOL].sort(() => Math.random() - 0.5).slice(0, 4),
-  );
-  return (
-    <>
-      {choices.map((c) => (
-        <button key={c} onClick={() => onPick(c)} className={btn}>
-          {c}
-        </button>
-      ))}
-    </>
   );
 }
 

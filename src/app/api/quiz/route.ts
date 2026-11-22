@@ -16,9 +16,10 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function authorChoices(correct: string): string[] {
-  const others = shuffle(AUTHORS.filter((a) => a !== correct)).slice(0, 3);
-  return shuffle([correct, ...others]);
+/** Real author plus three others; for AI lines (correct = null), four random authors. */
+function authorChoices(correct: string | null): string[] {
+  const others = shuffle(AUTHORS.filter((a) => a !== correct)).slice(0, correct ? 3 : 4);
+  return shuffle(correct ? [correct, ...others] : others);
 }
 
 /** Returns QUIZ_LENGTH random questions; each is independently real or AI (50/50). */
@@ -31,7 +32,7 @@ export async function GET() {
 
   for (let i = 0; i < QUIZ_LENGTH; i++) {
     if (Math.random() < 0.5 && aiPool.length) {
-      questions.push({ isAI: true, ...aiPool.pop()! });
+      questions.push({ isAI: true, ...aiPool.pop()!, authorChoices: authorChoices(null) });
     } else {
       const q = realPool.pop()!;
       questions.push({ isAI: false, ...q, authorChoices: authorChoices(q.author) });
